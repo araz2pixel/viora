@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viora - Giriş</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 100%;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(145deg, #16002b, #4b087a, #8b2be2);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.card {
+    width: 100%;
+    max-width: 380px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(15px);
+    border-radius: 24px;
+    padding: 35px 25px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+.logo {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    font-weight: bold;
+    margin: 0 auto 20px auto;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 5px;
+    font-size: 24px;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.7;
+    margin-bottom: 25px;
+}
+
+.tabs {
+    display: flex;
+    background: rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 25px;
+}
+
+.tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    opacity: 0.6;
+}
+
+.tab.active {
+    background: white;
+    color: #6515a5;
+    opacity: 1;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.08);
+    color: white;
+    font-size: 14px;
+}
+
+input::placeholder {
+    color: rgba(255,255,255,0.6);
+}
+
+button.submit {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 16px;
+    background: white;
+    color: #6515a5;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 6px;
+}
+
+.form {
+    display: none;
+}
+
+.form.active {
+    display: block;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <div class="logo">V</div>
+    <h2>Viora'ya Hoş Geldin</h2>
+    <div class="subtitle">Devam etmek için giriş yap veya kayıt ol</div>
+
+    <div class="tabs">
+        <div class="tab active" id="tabLogin" onclick="showForm('login')">Giriş Yap</div>
+        <div class="tab" id="tabSignup" onclick="showForm('signup')">Kayıt Ol</div>
+    </div>
+
+    <div class="form active" id="loginForm">
+        <input type="email" placeholder="E-posta">
+        <input type="password" placeholder="Şifre">
+        <button class="submit" onclick="alert('Giriş sistemi bir sonraki adımda bağlanacak!')">Giriş Yap</button>
+    </div>
+
+    <div class="form" id="signupForm">
+        <input type="text" placeholder="Kullanıcı Adı">
+        <input type="email" placeholder="E-posta">
+        <input type="password" placeholder="Şifre">
+        <button class="submit" onclick="alert('Kayıt sistemi bir sonraki adımda bağlanacak!')">Kayıt Ol</button>
+    </div>
+</div>
+
+<script>
+function showForm(type) {
+    document.getElementById('tabLogin').classList.remove('active');
+    document.getElementById('tabSignup').classList.remove('active');
+    document.getElementById('loginForm').classList.remove('active');
+    document.getElementById('signupForm').classList.remove('active');
+
+    if (type === 'login') {
+        document.getElementById('tabLogin').classList.add('active');
+        document.getElementById('loginForm').classList.add('active');
+    } else {
+        document.getElementById('tabSignup').classList.add('active');
+        document.getElementById('signupForm').classList.add('active');
+    }
+}
+</script>
+
+</body>
+</html>
