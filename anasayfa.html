@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viora - Ana Sayfa</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(145deg, #16002b, #4b087a, #8b2be2);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+    text-align: center;
+}
+h1 { margin-bottom: 10px; }
+p { opacity: 0.8; margin-bottom: 25px; }
+button {
+    padding: 14px 30px;
+    border: none;
+    border-radius: 16px;
+    background: white;
+    color: #6515a5;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>Hoş geldin! 🎉</h1>
+<p id="userInfo">Yükleniyor...</p>
+<button onclick="logout()">Çıkış Yap</button>
+
+<script>
+const SUPABASE_URL = "https://nxinxeuppwyxpsfyhywf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_p7aDg1LuspHJbzgzY5MttA_HIXsp3xY";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function checkUser() {
+    const { data } = await supabaseClient.auth.getUser();
+    if (data.user) {
+        document.getElementById('userInfo').textContent = "Giriş yapan: " + data.user.email;
+    } else {
+        window.location.href = "giris.html";
+    }
+}
+
+async function logout() {
+    await supabaseClient.auth.signOut();
+    window.location.href = "giris.html";
+}
+
+checkUser();
+</script>
+
+</body>
+</html>
