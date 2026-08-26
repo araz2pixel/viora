@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Viora - Giriş</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 * {
     margin: 0;
@@ -115,12 +117,24 @@ button.submit {
     margin-top: 6px;
 }
 
+button.submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .form {
     display: none;
 }
 
 .form.active {
     display: block;
+}
+
+.message {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 14px;
+    min-height: 16px;
 }
 </style>
 </head>
@@ -138,20 +152,26 @@ button.submit {
     </div>
 
     <div class="form active" id="loginForm">
-        <input type="email" placeholder="E-posta">
-        <input type="password" placeholder="Şifre">
-        <button class="submit" onclick="alert('Giriş sistemi bir sonraki adımda bağlanacak!')">Giriş Yap</button>
+        <input type="email" id="loginEmail" placeholder="E-posta">
+        <input type="password" id="loginPassword" placeholder="Şifre">
+        <button class="submit" id="loginBtn" onclick="login()">Giriş Yap</button>
+        <div class="message" id="loginMessage"></div>
     </div>
 
     <div class="form" id="signupForm">
-        <input type="text" placeholder="Kullanıcı Adı">
-        <input type="email" placeholder="E-posta">
-        <input type="password" placeholder="Şifre">
-        <button class="submit" onclick="alert('Kayıt sistemi bir sonraki adımda bağlanacak!')">Kayıt Ol</button>
+        <input type="text" id="signupUsername" placeholder="Kullanıcı Adı">
+        <input type="email" id="signupEmail" placeholder="E-posta">
+        <input type="password" id="signupPassword" placeholder="Şifre (en az 6 karakter)">
+        <button class="submit" id="signupBtn" onclick="signup()">Kayıt Ol</button>
+        <div class="message" id="signupMessage"></div>
     </div>
 </div>
 
 <script>
+const SUPABASE_URL = "https://nxinxeuppwyxpsfyhywf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_p7aDg1LuspHJbzgzY5MttA_HIXsp3xY";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 function showForm(type) {
     document.getElementById('tabLogin').classList.remove('active');
     document.getElementById('tabSignup').classList.remove('active');
@@ -165,6 +185,73 @@ function showForm(type) {
         document.getElementById('tabSignup').classList.add('active');
         document.getElementById('signupForm').classList.add('active');
     }
+}
+
+async function signup() {
+    const username = document.getElementById('signupUsername').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    const msg = document.getElementById('signupMessage');
+    const btn = document.getElementById('signupBtn');
+
+    if (!username || !email || !password) {
+        msg.textContent = "Lütfen tüm alanları doldur.";
+        return;
+    }
+
+    btn.disabled = true;
+    msg.textContent = "Kayıt oluşturuluyor...";
+
+    const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        msg.textContent = "Hata: " + error.message;
+        btn.disabled = false;
+        return;
+    }
+
+    if (data.user) {
+        await supabaseClient.from('profiles').insert({
+            id: data.user.id,
+            username: username
+        });
+    }
+
+    msg.textContent = "Kayıt başarılı! Yönlendiriliyorsun...";
+    setTimeout(() => {
+        window.location.href = "anasayfa.html";
+    }, 1000);
+}
+
+async function login() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const msg = document.getElementById('loginMessage');
+    const btn = document.getElementById('loginBtn');
+
+    if (!email || !password) {
+        msg.textContent = "Lütfen tüm alanları doldur.";
+        return;
+    }
+
+    btn.disabled = true;
+    msg.textContent = "Giriş yapılıyor...";
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        msg.textContent = "Hata: " + error.message;
+        btn.disabled = false;
+        return;
+    }
+
+    window.location.href = "anasayfa.html";
 }
 </script>
 
