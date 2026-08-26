@@ -1,259 +1,219 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Viora - Giriş</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Flip Auth Tech _ copyright by @ilmah</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet"/>
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --bg: #fff;
+            --card: #15191d;
+        }
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+        body {
+            background-color: var(--bg);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1500px;
+            overflow: hidden;
+        }
 
-body {
-    width: 100%;
-    min-height: 100vh;
-    font-family: Arial, sans-serif;
-    background: linear-gradient(145deg, #16002b, #4b087a, #8b2be2);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
+        .main-container {
+            width: 380px;
+            height: 520px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.6, -0.28, 0.735, 0.045);
+        }
+        
+        .main-container.flipped{
+            transform: rotateY(180deg);
+        }
 
-.card {
-    width: 100%;
-    max-width: 380px;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.2);
-    backdrop-filter: blur(15px);
-    border-radius: 24px;
-    padding: 35px 25px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
-}
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--card);
+            border-radius: 30px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            backface-visibility: hidden; 
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
 
-.logo {
-    width: 70px;
-    height: 70px;
-    border-radius: 20px;
-    background: rgba(255,255,255,0.14);
-    border: 1px solid rgba(255,255,255,0.25);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 34px;
-    font-weight: bold;
-    margin: 0 auto 20px auto;
-}
+        .front {
+            z-index: 2;
+        }
 
-h2 {
-    text-align: center;
-    margin-bottom: 5px;
-    font-size: 24px;
-}
+        .back {
+            transform: rotateY(180deg);
+            z-index: 1;
+        }
 
-.subtitle {
-    text-align: center;
-    font-size: 13px;
-    opacity: 0.7;
-    margin-bottom: 25px;
-}
+        h2 {
+            color: white;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
 
-.tabs {
-    display: flex;
-    background: rgba(255,255,255,0.1);
-    border-radius: 14px;
-    padding: 4px;
-    margin-bottom: 25px;
-}
+        p.subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
 
-.tab {
-    flex: 1;
-    text-align: center;
-    padding: 10px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: bold;
-    opacity: 0.6;
-}
+        .input-box {
+            width: 100%;
+            position: relative;
+            margin-bottom: 20px;
+        }
 
-.tab.active {
-    background: white;
-    color: #6515a5;
-    opacity: 1;
-}
+        .input-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+        }
 
-input {
-    width: 100%;
-    padding: 14px;
-    margin-bottom: 14px;
-    border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.25);
-    background: rgba(255,255,255,0.08);
-    color: white;
-    font-size: 14px;
-}
+        .input-box input {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            background: #1e2329;
+            border: 1px solid transparent;
+            border-radius: 15px;
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
 
-input::placeholder {
-    color: rgba(255,255,255,0.6);
-}
+        .input-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.1);
+        }
 
-button.submit {
-    width: 100%;
-    padding: 15px;
-    border: none;
-    border-radius: 16px;
-    background: white;
-    color: #6515a5;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 6px;
-}
+        .action-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 15px;
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
 
-button.submit:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 242, 254, 0.2);
+        }
 
-.form {
-    display: none;
-}
+        .switch-text {
+            margin-top: auto;
+            color: #888;
+            font-size: 14px;
+        }
 
-.form.active {
-    display: block;
-}
+        .switch-link {
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: underline;
+        }
 
-.message {
-    text-align: center;
-    font-size: 13px;
-    margin-top: 14px;
-    min-height: 16px;
-}
-</style>
+        .orb {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.1) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(40px);
+            animation: move 10s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(-100px, -100px); }
+            to { transform: translate(100px, 100px); }
+        }
+    </style>
 </head>
-
 <body>
 
-<div class="card">
-    <div class="logo">V</div>
-    <h2>Viora'ya Hoş Geldin</h2>
-    <div class="subtitle">Devam etmek için giriş yap veya kayıt ol</div>
+    <div class="orb"></div>
 
-    <div class="tabs">
-        <div class="tab active" id="tabLogin" onclick="showForm('login')">Giriş Yap</div>
-        <div class="tab" id="tabSignup" onclick="showForm('signup')">Kayıt Ol</div>
+    <div class="main-container" id="card">
+        <div class="card-face front">
+            <h2>Welcome back</h2>
+            <p class="subtitle">Please enter your details</p>
+            
+            <div class="input-box">
+                <i class="ri-mail-line"></i>
+                <input type="email" placeholder="Email Address">
+            </div>
+            
+            <div class="input-box">
+                <i class="ri-lock-line"></i>
+                <input type="password" placeholder="Password">
+            </div>
+
+            <button class="action-btn">LOGIN</button>
+
+            <p class="switch-text">
+                Don't have an account? 
+                <span class="switch-link" onclick="toggleCard()">Sign Up</span>
+            </p>
+        </div>
+
+        <div class="card-face back">
+            <h2>Hesap Oluştur</h2>
+            <p class="subtitle">Join our tech community</p>
+            
+            <div class="input-box">
+                <i class="ri-user-line"></i>
+                <input type="text" placeholder="Full Name">
+            </div>
+
+            <div class="input-box">
+                <i class="ri-mail-line"></i>
+                <input type="email" placeholder="Email Address">
+            </div>
+            
+            <div class="input-box">
+                <i class="ri-lock-line"></i>
+                <input type="password" placeholder="Password">
+            </div>
+
+            <button class="action-btn">REGISTER</button>
+
+            <p class="switch-text">
+                Already a member? 
+                <span class="switch-link" onclick="toggleCard()">Log In</span>
+            </p>
+        </div>
     </div>
 
-    <div class="form active" id="loginForm">
-        <input type="email" id="loginEmail" placeholder="E-posta">
-        <input type="password" id="loginPassword" placeholder="Şifre">
-        <button class="submit" id="loginBtn" onclick="login()">Giriş Yap</button>
-        <div class="message" id="loginMessage"></div>
-    </div>
-
-    <div class="form" id="signupForm">
-        <input type="text" id="signupUsername" placeholder="Kullanıcı Adı">
-        <input type="email" id="signupEmail" placeholder="E-posta">
-        <input type="password" id="signupPassword" placeholder="Şifre (en az 6 karakter)">
-        <button class="submit" id="signupBtn" onclick="signup()">Kayıt Ol</button>
-        <div class="message" id="signupMessage"></div>
-    </div>
-</div>
-
-<script>
-const SUPABASE_URL = "https://nxinxeuppwyxpsfyhywf.supabase.co";
-const SUPABASE_KEY = "sb_publishable_p7aDg1LuspHJbzgzY5MttA_HIXsp3xY";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-function showForm(type) {
-    document.getElementById('tabLogin').classList.remove('active');
-    document.getElementById('tabSignup').classList.remove('active');
-    document.getElementById('loginForm').classList.remove('active');
-    document.getElementById('signupForm').classList.remove('active');
-
-    if (type === 'login') {
-        document.getElementById('tabLogin').classList.add('active');
-        document.getElementById('loginForm').classList.add('active');
-    } else {
-        document.getElementById('tabSignup').classList.add('active');
-        document.getElementById('signupForm').classList.add('active');
-    }
-}
-
-async function signup() {
-    const username = document.getElementById('signupUsername').value.trim();
-    const email = document.getElementById('signupEmail').value.trim();
-    const password = document.getElementById('signupPassword').value;
-    const msg = document.getElementById('signupMessage');
-    const btn = document.getElementById('signupBtn');
-
-    if (!username || !email || !password) {
-        msg.textContent = "Lütfen tüm alanları doldur.";
-        return;
-    }
-
-    btn.disabled = true;
-    msg.textContent = "Kayıt oluşturuluyor...";
-
-    const { data, error } = await supabaseClient.auth.signUp({
-        email: email,
-        password: password
-    });
-
-    if (error) {
-        msg.textContent = "Hata: " + error.message;
-        btn.disabled = false;
-        return;
-    }
-
-    if (data.user) {
-        await supabaseClient.from('profiles').insert({
-            id: data.user.id,
-            username: username
-        });
-    }
-
-    msg.textContent = "Kayıt başarılı! Yönlendiriliyorsun...";
-    setTimeout(() => {
-        window.location.href = "anasayfa.html";
-    }, 1000);
-}
-
-async function login() {
-    const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPassword').value;
-    const msg = document.getElementById('loginMessage');
-    const btn = document.getElementById('loginBtn');
-
-    if (!email || !password) {
-        msg.textContent = "Lütfen tüm alanları doldur.";
-        return;
-    }
-
-    btn.disabled = true;
-    msg.textContent = "Giriş yapılıyor...";
-
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-    });
-
-    if (error) {
-        msg.textContent = "Hata: " + error.message;
-        btn.disabled = false;
-        return;
-    }
-
-    window.location.href = "anasayfa.html";
-}
-</script>
-
+    <script>
+        function toggleCard() {
+            document.getElementById('card').classList.toggle('flipped');
+        }
+    </script>
 </body>
 </html>
